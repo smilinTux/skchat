@@ -13,6 +13,10 @@ standards.
 ## [Unreleased]
 
 ### Fixed
+- **The web proxy reaches skcomms-api at the configured address.** `daemon_proxy`
+  hardcoded `http://127.0.0.1:9384` for the access-token mint, capabilities and geo
+  units, so on a node where skcomms-api binds its tailnet address those calls were
+  refused. It now resolves `SKCOMMS_API_URL` per call, the same rule the watchdog uses.
 - **The SKComms watchdog escalates, heals and probes the right address.** On a
   node where skcomms-api binds a non-loopback address (the tailnet IP), every
   probe of `127.0.0.1:9384` failed with connection refused while the API was
