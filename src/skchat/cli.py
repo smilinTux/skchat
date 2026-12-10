@@ -3752,11 +3752,10 @@ def pqc_report_subcmd() -> None:
 @main.command()
 @click.option(
     "--url",
-    default="http://127.0.0.1:9384",
-    show_default=True,
-    help="SKComms base URL.",
+    default=None,
+    help="SKComms base URL (default: $SKCOMMS_API_URL, else http://127.0.0.1:9384).",
 )
-def health(url: str) -> None:
+def health(url: str | None) -> None:
     """Show transport health: WebRTC, file fallback, and daemon uptime.
 
     Checks SKComms HTTP health, WebRTC signaling endpoint, and ICE config.

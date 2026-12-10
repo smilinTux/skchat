@@ -13,6 +13,19 @@ standards.
 ## [Unreleased]
 
 ### Fixed
+- **The SKComms watchdog escalates, heals and probes the right address.** On a
+  node where skcomms-api binds a non-loopback address (the tailnet IP), every
+  probe of `127.0.0.1:9384` failed with connection refused while the API was
+  healthy, so the watchdog counted into the thousands past its threshold of 3.
+  Its heal was a no-op (the SKComms client has no `reconnect()`), nothing was
+  ever alerted, and it logged a WARNING every 30 seconds. Now: the probe URL
+  comes from `SKCOMMS_API_URL` (default unchanged); `SKCHAT_WATCHDOG_HEAL_CMD`
+  names a real heal step (for example restarting the API unit) used when the
+  transport has no `reconnect()`; a streak that outlives the first heal sends
+  one `skcomms_unreachable` alert through `skchat.integration.alert` (sk-alert
+  when present) and its recovery one `skcomms_recovered`; per-check WARNINGs
+  stop at the threshold and each heal attempt logs one line. `skchat health
+  --url` defaults to the same resolution.
 - **Enrolled operator devices get an identity class.** capauth's unclassified-subject
   compatibility window closed on 2026-09-01, after which `authz.decide` refuses any
   subject with no identity class before it reads a token, and skchat never assigned

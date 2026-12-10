@@ -1442,7 +1442,9 @@ class ChatDaemon:
         try:
             from .watchdog import TransportWatchdog
 
-            return TransportWatchdog(transport=skcomms)
+            wd = TransportWatchdog(transport=skcomms)
+            self._log(f"Watchdog probing {wd._health_url} (heal: {wd._heal_description()})")
+            return wd
         except Exception as exc:
             logger.warning("daemon.py: %s", exc)
             self._log(f"Watchdog init skipped: {exc}", "warning")
