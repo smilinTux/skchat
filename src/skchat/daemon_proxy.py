@@ -30,13 +30,21 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from .dataplane_auth import require_dataplane_auth
+from .watchdog import resolve_skcomms_url
 
 logger = logging.getLogger("skchat.daemon_proxy")
 
 router = APIRouter(prefix="/api")
 
 # Where the capauth access-token mint + the access plane live (skcomms-api).
-_SKCOMMS_API = "http://127.0.0.1:9384"
+# Resolved per call from SKCOMMS_API_URL (same rule as the watchdog), because a
+# node may bind skcomms-api to its tailnet address instead of loopback.
+
+
+def _skcomms_api() -> str:
+    """Return the skcomms-api base URL (``SKCOMMS_API_URL`` or the loopback default)."""
+    return resolve_skcomms_url()
+
 
 # ── Lumina identity (the always-present companion) ─────────────────────────── #
 LUMINA_ID = "lumina@chef.skworld.io"
@@ -1625,7 +1633,7 @@ async def api_card_mutate(card_id: str, action: str, request: "Request"):
 @router.get("/v1/capabilities")
 async def api_capabilities():
     """Same-origin proxy to the skcomms-api capability/service-discovery doc."""
-    return _proxy(f"{_SKCOMMS_API}/api/v1/capabilities")
+    return _proxy(f"{_skcomms_api()}/api/v1/capabilities")
 
 
 @router.get("/v1/household/agents")
@@ -1658,7 +1666,7 @@ async def api_geo_units(request: Request):
     if params.get("include_stale"):
         q.append(f"include_stale={params['include_stale']}")
     qs = ("?" + "&".join(q)) if q else ""
-    return JSONResponse(_proxy(f"{_SKCOMMS_API}/api/v1/geo/units{qs}"))
+    return JSONResponse(_proxy(f"{_skcomms_api()}/api/v1/geo/units{qs}"))
 
 
 @router.get("/v1/peers")
@@ -2955,7 +2963,7 @@ async def api_access_token(request: Request):
 
     body = await request.body()
     req = urllib.request.Request(
-        f"{_SKCOMMS_API}/api/v1/access/token",
+        f"{_skcomms_api()}/api/v1/access/token",
         data=body,
         headers={"Content-Type": "application/json"},
         method="POST",
