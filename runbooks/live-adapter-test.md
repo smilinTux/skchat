@@ -85,11 +85,11 @@ These are not bugs — they are the current shape of the code, and they determin
 
 3. **Telegram = Telethon user session, not a bot, in the production path.** The
    adapter's first-class path is `api_id` + `api_hash` + a `.session` file (Lumina
-   participates as a *user*). `bot_token` is only a fallback. For the DR-Chiro group
-   (`-5134021983`) you need the **user account to be a member** — a bot token will not
+   participates as a *user*). `bot_token` is only a fallback. For the client group
+   (`-1000000000000`) you need the **user account to be a member** — a bot token will not
    read that group's history.
 
-4. **`-5134021983` membership gap is real and documented** (telegram.py module
+4. **`-1000000000000` membership gap is real and documented** (telegram.py module
    docstring). Polling it returns an empty update list / `ChannelPrivateError` until
    the account is added.
 
@@ -109,7 +109,7 @@ These are not bugs — they are the current shape of the code, and they determin
   `~/.skcapstone/agents/lumina/telegram.session` (one-time interactive auth — see
   Setup). The account must be **a member of the test group**.
 - **A reachable test group.** Either:
-  - **DR-Chiro `-5134021983`** — *requires adding the Lumina user account to the
+  - **client-group `-1000000000000`** — *requires adding the Lumina user account to the
     group first* (membership gap above); **or**
   - **A throwaway group** you create and add the Lumina account to (recommended for a
     first run — no production-group risk).
@@ -168,7 +168,7 @@ TELEGRAM_API_ID=$TELEGRAM_API_ID TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
   ~/.skenv/bin/python scripts/telegram_smoke.py --chat <TEST_CHAT_ID>
 ```
 
-Use your throwaway group's id, or `-5134021983` once the account is a member.
+Use your throwaway group's id, or `-1000000000000` once the account is a member.
 
 **Expected:** `Connected as: …`, a dialog list that **includes the test group**, and up
 to 5 recent messages printed as
@@ -193,7 +193,7 @@ skcomms:
       poll_interval_s: 2
       rooms:
         test_group:
-          chat_id: "<TEST_CHAT_ID>"        # e.g. -5134021983 or your throwaway group
+          chat_id: "<TEST_CHAT_ID>"        # e.g. -1000000000000 or your throwaway group
           agent_fqid: "lumina@skworld.io"
           allow_untrusted: true
       identity_store: "~/.skcapstone/skcomms/adapters/telegram-ids.yaml"
@@ -239,7 +239,7 @@ from skchat.adapter_hub import AdapterHub
 from skchat.history import ChatHistory
 from skchat.advocacy import AdvocacyEngine
 
-CHAT_ID = os.environ["TEST_CHAT_ID"]            # e.g. "-5134021983"
+CHAT_ID = os.environ["TEST_CHAT_ID"]            # e.g. "-1000000000000"
 SESS = os.path.expanduser("~/.skcapstone/agents/lumina/telegram.session")
 
 async def main():
@@ -290,7 +290,7 @@ asyncio.run(main())
 ```
 
 ```bash
-export TELEGRAM_API_ID=... TELEGRAM_API_HASH=... TEST_CHAT_ID=-5134021983
+export TELEGRAM_API_ID=... TELEGRAM_API_HASH=... TEST_CHAT_ID=-1000000000000
 cd ~ && ~/.skenv/bin/python /tmp/u14_live_inbound.py
 ```
 

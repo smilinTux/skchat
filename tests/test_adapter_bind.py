@@ -32,7 +32,7 @@ def _platform(platform_id: str = "123456789") -> PlatformIdentity:
         channel=ChannelType.TELEGRAM,
         platform_id=platform_id,
         platform_name="Chef David",
-        room_id="-5134021983",
+        room_id="-1000000000000",
     )
 
 

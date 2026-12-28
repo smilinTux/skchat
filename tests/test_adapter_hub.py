@@ -39,7 +39,7 @@ def _platform(
     channel: ChannelType = ChannelType.TELEGRAM,
     platform_id: str = "123456789",
     platform_name: str = "Chef David",
-    room_id: str = "-5134021983",
+    room_id: str = "-1000000000000",
 ) -> PlatformIdentity:
     return PlatformIdentity(
         channel=channel,
@@ -435,7 +435,7 @@ class TestRouteReply:
         assert reg.calls[0][0] == "telegram"
         assert len(fake_adapter.sent) == 1
         assert fake_adapter.sent[0].text == "Hi from Opus"
-        assert fake_adapter.sent[0].room_id == "-5134021983"
+        assert fake_adapter.sent[0].room_id == "-1000000000000"
 
     @pytest.mark.asyncio
     async def test_route_falls_back_to_channel_name(self, history, resolver_map, fake_adapter):
@@ -518,7 +518,7 @@ class TestDispatchInbound:
         # The reply text was sent to the correct channel/room.
         assert len(fake_adapter.sent) == 1
         assert fake_adapter.sent[0].text == "Hello from Opus"
-        assert fake_adapter.sent[0].room_id == "-5134021983"
+        assert fake_adapter.sent[0].room_id == "-1000000000000"
         assert fake_adapter.sent[0].channel == ChannelType.TELEGRAM
 
     @pytest.mark.asyncio

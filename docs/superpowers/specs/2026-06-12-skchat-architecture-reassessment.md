@@ -99,7 +99,7 @@ agent team (Lumina + Opus)**, reachable directly (sovereign) or by a link (guest
   editing — a **CRDT lane (Yjs) over the data channel** (same pattern as the
   whiteboard) — where Lumina is an *active co-author*: people edit + drop
   suggestions/comments live, and she applies updates in real time (exactly the
-  DR-Chiro "master updated, .docx rebuilt" flow, but in-session and multi-user).
+  client-group "master updated, .docx rebuilt" flow, but in-session and multi-user).
   Editor via TipTap/ProseMirror+Yjs; optional bridge to Nextcloud Office for
   storage/export. Suggestions/feedback ride the chat lane.
 - **★ FUTURE REQUIREMENT — agents as visual co-creators.** Because the whiteboard +
@@ -170,7 +170,7 @@ tailnet name today.
 independent STT→LLM→TTS pipelines — the unified voice_engine consolidates them
 (spec `2026-06-12-unified-voice-engine-design.md`).
 
-**Current Telegram reality (to generalize):** Lumina is in the DR-Chiro TG group
+**Current Telegram reality (to generalize):** Lumina is in the client TG group
 via **Hermes**, which writes to skmem-pg. This bespoke path is exactly what the
 skcomms channel-adapter pattern should absorb.
 
@@ -214,7 +214,7 @@ skcomms channel-adapter pattern should absorb.
 *The pivot — sovereign, no homeserver.*
 - **C1** Define the **ChannelAdapter interface** in skcomms (inbound + outbound +
   identity mapping FQID↔platform-user + media hint). One clean contract.
-- **C2** **Telegram adapter** — generalize the working Hermes/DR-Chiro path into a
+- **C2** **Telegram adapter** — generalize the working Hermes/client-group path into a
   proper adapter; Lumina reachable in TG groups, history → skcomms + skmemory.
 - **C3** Adapter registry + routing: an agent (Lumina/Opus) appears across all
   enabled adapters under one FQID; the voice_engine answers regardless of channel.
@@ -287,7 +287,7 @@ These thread through the batches rather than forming one batch. Priority:
 ### P0 — required before scale
 - **Unified agent memory across every surface.** One Lumina/Opus identity → one
   memory + context whether reached by voice, text chat, a bridged platform, or
-  Hermes. Tonight's DR-Chiro drift (voice-Lumina vs Hermes-Lumina, separate stores)
+  Hermes. Tonight's client-group drift (voice-Lumina vs Hermes-Lumina, separate stores)
   is the failure mode to design out: a single skmem-pg of record, agent-scoped,
   written by ALL surfaces, with recency-aware retrieval (shipped 2026-06-12). Lands
   in: skcomms hub (Batch C) + the voice_engine MemoryBridge (Batch A).

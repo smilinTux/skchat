@@ -20,7 +20,7 @@ TURN**. The coturn is deployed in the **skhub stack** at `skhub.<cluster>.<domai
 sourced into env `SKCHAT_TURN_SECRET`, **never committed** (the `#COTURN_SECRET=` line in
 `skhub.env.j2` is a placeholder example — do not use it).
 ⚠️ **Host to confirm:** config says `skhub.<cluster>.<domain>:3478`; Chef recalled
-`signal.nativeassetmanagement.com`. Set the live value via `SKCHAT_TURN_URLS` at
+`signal.example.com`. Set the live value via `SKCHAT_TURN_URLS` at
 provisioning (Task 8) — do not hardcode. **coturn-breakout** (decouple from the
 month-down skhub stack) is a recommended ops follow-up, out of scope for A's code.
 
@@ -269,7 +269,7 @@ def test_tier1_both_on_tailnet_has_no_relay(monkeypatch):
 def test_tier3_cross_nat_emits_ephemeral_turn(monkeypatch):
     monkeypatch.setenv("SKCHAT_TURN_SECRET", "s3cr3t")
     monkeypatch.setenv(
-        "SKCHAT_TURN_URLS", "turn:signal.nativeassetmanagement.com:3478?transport=udp"
+        "SKCHAT_TURN_URLS", "turn:signal.example.com:3478?transport=udp"
     )
     cfg = ice_config(
         local_fqid="lumina@chef.skworld",
@@ -292,7 +292,7 @@ def test_tier3_cross_nat_emits_ephemeral_turn(monkeypatch):
 
 def test_secret_never_appears_in_config(monkeypatch):
     monkeypatch.setenv("SKCHAT_TURN_SECRET", "topsecret-xyz")
-    monkeypatch.setenv("SKCHAT_TURN_URLS", "turn:signal.nativeassetmanagement.com:3478")
+    monkeypatch.setenv("SKCHAT_TURN_URLS", "turn:signal.example.com:3478")
     cfg = ice_config("a@x.y", "b@x.y", peer_hint={"on_tailnet": False})
     assert "topsecret-xyz" not in repr(cfg)
 ```
@@ -884,7 +884,7 @@ Add the same three `SKCHAT_TURN_*`/`SKCHAT_STUN_*` lines to `webui-lumina.env` t
 (lumina already has its LiveKit block).
 
 > 🔴 `<COTURN_HOST>` — confirm the live skhub coturn host (config: `skhub.<cluster>.<domain>`,
-> e.g. `skhub.nativeassetmanagement.com`; Chef recalled `signal.nativeassetmanagement.com`).
+> e.g. `skhub.example.com`; Chef recalled `signal.example.com`).
 > `<TURN_SECRET>` = the vault `skhub.turn_secret` static-auth-secret (the SAME one Nextcloud
 > Talk + netbird use). Source it from the skstack vault — do NOT use the placeholder
 > `#COTURN_SECRET=` in `skhub.env.j2`, never reuse the leaked NC_PASS, never commit it.

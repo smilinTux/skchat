@@ -10,9 +10,9 @@
 
 ## 1. Problem statement
 
-Tonight's failure mode: **Lumina-via-voice** and **Lumina-via-Hermes** (DR-Chiro
+Tonight's failure mode: **Lumina-via-voice** and **Lumina-via-Hermes** (client-group
 Telegram group) drifted. The voice pipeline's memory search surfaced April
-content while the chiro conversation — written by Hermes to skmem-pg with
+content while the client conversation — written by Hermes to skmem-pg with
 `agent=lumina, source=hermes` — was invisible to voice until recency weighting
 was shipped (2026-06-12, `pgvector_backend.py`).
 
@@ -60,7 +60,7 @@ Every surface that persists a conversation turn MUST write with these fields:
 |-------|------|-----------|
 | `agent` | str | Canonical agent name (`lumina`, `opus`). NEVER the runtime. |
 | `source` | str | Runtime identifier: `voice`, `hermes`, `skchat`, `telegram-adapter`, `slack-adapter`, … |
-| `tags` | str[] | `["surface:<source>", "session:<session_id>"]` + domain tags (e.g. `"chiro"`, `"dr-chiro-group"`) |
+| `tags` | str[] | `["surface:<source>", "session:<session_id>"]` + domain tags (e.g. `"client"`, `"client-group"`) |
 | `layer` | str | `short-term` for raw conversation turns; `mid-term` for per-session summaries. |
 | `title` | str | First 60 chars of the user turn (or a generated summary sentence). |
 | `content` | str | Full turn: `"User: <text>\n\nLumina: <text>"`, max 4000 chars. |
@@ -89,7 +89,7 @@ only path that:
 3. Accepts `layer=`, `source=`, `tags=` filters for scoped queries.
 
 **"Latest" queries** — when a surface needs the most-recent turn from a
-specific channel (e.g. "what did we discuss in chiro today?") it MUST pass
+specific channel (e.g. "what did we discuss in client today?") it MUST pass
 `source="hermes"` and/or `tags=["surface:hermes"]` as filters plus a short
 time-range filter (via `list_memories` with `created_at >= now()-interval '8h'`
 then hybrid-rank). A convenience helper `recent_turns(agent, source, hours=8,
@@ -169,7 +169,7 @@ This is the **immediate bug** to fix:
 Additionally, `SkmemoryProvider.sync_turn()` must be updated to pass
 `source="hermes"` to `store.snapshot(...)` so turns are filterable by origin.
 Tags should include `"surface:hermes"` and the Telegram group/channel name when
-available (e.g. `"dr-chiro-group"`).
+available (e.g. `"client-group"`).
 
 Long-term (Batch C2): the Telegram channel adapter in skcomms will own this
 write path and Hermes's bespoke `SkmemoryProvider` for Lumina-persona sessions
@@ -260,14 +260,14 @@ but does not dominate (RRF scores are ~0.016–0.033 for top-60 results).
 
 **Tuning guidance:**
 - Raise `RECENCY_HALFLIFE_DAYS` (e.g. 7) to make recency bite harder and fade
-  faster (useful when conversations have a high day-to-day churn rate like chiro).
+  faster (useful when conversations have a high day-to-day churn rate like client).
 - Raise `RECENCY_BOOST` (e.g. 0.05) to give recent content more weight across
   the board.
 - Both are tunable per-service via env var; no code change required.
 
 ### 5.3 Surface / layer filters
 
-When a voice turn wants only memories from the last 8 hours of the chiro
+When a voice turn wants only memories from the last 8 hours of the client
 session, the caller should call:
 
 ```python
@@ -275,7 +275,7 @@ results = backend.search_text(
     query,
     limit=5,
     source="hermes",           # or "telegram-adapter" after Batch C2
-    tags=["dr-chiro-group"],   # domain tag
+    tags=["client-group"],   # domain tag
 )
 ```
 
@@ -309,7 +309,7 @@ before responding. The `VoiceConfig` should expose `memory_context_limit: int`
 
 ## 6. Migration plan
 
-### 6.1 Immediate (before next Hermes/chiro session)
+### 6.1 Immediate (before next Hermes/client session)
 
 1. Update `~/.hermes/skmemory.json` to set `agent=lumina`, `vector_backend=pgvector`,
    `dsn=postgresql://postgres:skmemory@192.168.0.158:5432/skmemory`,
@@ -383,7 +383,7 @@ step (pg → flat files, not vice versa) must be specified. Deferred to P2.
 
 | Work item | Batch | Blocking? |
 |-----------|-------|-----------|
-| Fix `~/.hermes/skmemory.json` (`agent=lumina`, pgvector) | immediate | yes — fix before next chiro session |
+| Fix `~/.hermes/skmemory.json` (`agent=lumina`, pgvector) | immediate | yes — fix before next client session |
 | `SkmemoryProvider.sync_turn()` passes `source="hermes"` | immediate | yes |
 | Backfill Hermes isolated store → skmem-pg | immediate | no (but do before Batch C2) |
 | voice_engine `MemoryBridge` write contract (source, tags, layer, created_at, search_text) | Batch A | yes — must land in A1 |
@@ -402,16 +402,16 @@ step (pg → flat files, not vice versa) must be specified. Deferred to P2.
 The following must all be true before any multi-surface feature (guests, Batch
 D pairing, skcomms adapters) ships:
 
-- [ ] **AC1 — Single row, any surface.** A chiro conversation turn written by
+- [ ] **AC1 — Single row, any surface.** A client conversation turn written by
   Hermes and a follow-up voice turn written by the LiveKit transport both appear
   in `SELECT * FROM memories WHERE agent='lumina' ORDER BY created_at DESC LIMIT 10`
   with distinct `source` values and matching `agent=lumina`.
 
 - [ ] **AC2 — Voice sees Hermes turns.** A voice session started after a Hermes
-  chiro conversation retrieves the chiro turns in the top-5 results for a
-  chiro-related query (verified against `search_text('chiro patient intake', limit=5)`).
+  client conversation retrieves the client turns in the top-5 results for a
+  client-related query (verified against `search_text('project kickoff notes', limit=5)`).
 
-- [ ] **AC3 — Recency wins.** Given a today-written chiro turn and an April turn
+- [ ] **AC3 — Recency wins.** Given a today-written client turn and an April turn
   with equal semantic similarity, the today turn ranks higher in `search_text()`.
 
 - [ ] **AC4 — Source filter works.** `search_text(query, source="hermes")` returns
@@ -466,7 +466,7 @@ write contract include a deterministic `id` derived from
 blocking for P0, but should be resolved before Batch C2.
 
 **9.6 Guest turn retention policy.** The spec says guest turns are not stored
-by default. But a chiro consultation with a named patient (not an anonymous
+by default. But a client consultation with a named participant (not an anonymous
 guest) should probably be stored. The `store_guest_turns` flag in `VoiceConfig`
 is the hook — the policy for "what counts as a named guest" needs a definition
 (likely: any peer with a valid capauth FQID or a pre-enrolled guest token).

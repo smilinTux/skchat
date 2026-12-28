@@ -212,7 +212,7 @@ Pinned to **one** calendar ID as a config constant, never a model-chosen
 parameter, never `--all`:
 
 ```
-account:  david.knestrick@gmail.com
+account:  owner@example.com
 calendar: e3cu0k9deoaafahlqkdqo5o688@group.calendar.google.com   # "Family Shared"
 ```
 
@@ -372,7 +372,7 @@ speakers:
 | Tool | Backend |
 |---|---|
 | `websearch` | SearXNG `http://localhost:18888` (verified up, 0.87s) |
-| `calendar_read` | `gog`, account `david.knestrick@gmail.com`, calendar pinned to Family Shared |
+| `calendar_read` | `gog`, account `owner@example.com`, calendar pinned to Family Shared |
 | `gtd_capture` | `skos.gtd_ingest.capture`, `source=skvoice-alexa`, `source_ref=<device_id>:<timestamp>` |
 | `weather` | `weather-enhanced` skill |
 | `media_control` | stub, spoken "not wired up yet" |
@@ -453,7 +453,7 @@ security control. The tests assert the second thing.
 - Amazon developer account (free tier suffices for a private skill).
 - cloudflared tunnel for `voice.skworld.io`.
 - SearXNG on `localhost:18888`. Verified up.
-- `gog` with `david.knestrick@gmail.com` authorized.
+- `gog` with `owner@example.com` authorized.
 - The existing voice inference legs, unchanged: `:18783` proxy (~1.2s) with the
   `.100:8082` fallback (3.0s). Both verified 2026-08-14 and inside budget.
 
