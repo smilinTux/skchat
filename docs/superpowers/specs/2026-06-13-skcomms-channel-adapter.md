@@ -17,7 +17,7 @@ plane.
 What it does **not** yet have is a formalized way to bridge a third-party
 **platform** (Telegram, Slack, Discord, Nextcloud Talk, Teams) into the agent
 world. Today the gap is filled by a bespoke Hermes path: when Lumina is in the
-DR-Chiro Telegram group, Hermes calls the Telegram Bot API, formats the message,
+client Telegram group, Hermes calls the Telegram Bot API, formats the message,
 and writes it directly to skmem-pg. This works but:
 
 - Is not version-controlled in skcomms.
@@ -120,7 +120,7 @@ class PlatformIdentity:
     channel:        ChannelType
     platform_id:    str           # e.g. "123456789" (Telegram user_id)
     platform_name:  str           # e.g. "Chef David" (display name)
-    room_id:        str           # e.g. "-5134021983" (TG chat/group id)
+    room_id:        str           # e.g. "-1000000000000" (TG chat/group id)
     room_name:      Optional[str] = None
 
     @property
@@ -539,8 +539,8 @@ class AdapterRegistry:
 
 ### What it replaces
 
-Today Lumina participates in the **DR-Chiro Telegram group** (chat id
-`-5134021983`) via a bespoke path:
+Today Lumina participates in the **client Telegram group** (chat id
+`-1000000000000`) via a bespoke path:
 
 ```
 Telegram Bot API → Hermes (Python script, not version-controlled)
@@ -584,7 +584,7 @@ class TelegramAdapter(ChannelAdapter):
     """
     Telegram Bot API adapter.
 
-    Replaces the bespoke Hermes path for the DR-Chiro group and generalizes
+    Replaces the bespoke Hermes path for the client group and generalizes
     to any number of configured chats.
 
     Config block in ~/.skcomms/config.yml:
@@ -596,7 +596,7 @@ class TelegramAdapter(ChannelAdapter):
             poll_interval_s: 2
             rooms:
               dr_chiro:
-                chat_id: "-5134021983"
+                chat_id: "-1000000000000"
                 agent_fqid: "lumina@skworld.io"   # which agent owns this chat
                 allow_untrusted: true              # accept msgs without FQID binding
             identity_store: "~/.skcomms/adapters/telegram-ids.yaml"
@@ -881,7 +881,7 @@ adapters:
     bot_token: "${SKCOMMS_TG_BOT_TOKEN}"
     rooms:
       dr_chiro:
-        chat_id: "-5134021983"
+        chat_id: "-1000000000000"
         agent_fqid: "lumina@skworld.io"
       sk_ops:
         chat_id: "-1001234567890"
@@ -967,7 +967,7 @@ How the adapter layer satisfies it:
 - `skchat.memory_bridge` (Batch A's MemoryBridge).
 - `voice_engine.MemoryBridge` (Batch A).
 
-After C1+C2, the Hermes direct-write path is **removed**. The DR-Chiro
+After C1+C2, the Hermes direct-write path is **removed**. The client-group
 Telegram group's messages flow through `TelegramAdapter → AdapterRegistry →
 write_channel_message` just like a skchat message.
 
@@ -1000,7 +1000,7 @@ adapters:
     poll_interval_s: 2
     rooms:
       dr_chiro:
-        chat_id: "-5134021983"
+        chat_id: "-1000000000000"
         agent_fqid: "lumina@skworld.io"
     identity_store: "~/.skcomms/adapters/telegram-ids.yaml"
 ```
@@ -1027,12 +1027,12 @@ is needed.
 
 ### C2 — Telegram adapter (reference impl)
 - [ ] `TelegramAdapter` passes: text/voice/image/file normalization tests.
-- [ ] DR-Chiro group messages route through `TelegramAdapter` (not Hermes).
+- [ ] client group messages route through `TelegramAdapter` (not Hermes).
 - [ ] Hermes direct-skmem-pg write path retired for this group.
 - [ ] Chef's Telegram user id is bound to `chef@skworld.io` (verified).
 - [ ] Memory writes appear in skmem-pg under `agent=lumina`, sourced as
       `channel=telegram`, thread-linked by `skcomms_thread_id`.
-- [ ] Lumina's outbound replies appear in the DR-Chiro group within 3 s.
+- [ ] Lumina's outbound replies appear in the client group within 3 s.
 
 ### C3 — Adapter registry + agent presence
 - [ ] YAML adapter config accepted; adapters loaded at daemon startup.
@@ -1062,7 +1062,7 @@ is needed.
    Telegram group → verified. Needs a short design note before C3.
 
 4. **Multi-agent rooms.** When Lumina and Opus are both `agent_fqid` for the
-   same room (e.g. a DR-Chiro group that wants both), does the registry
+   same room (e.g. a client group that wants both), does the registry
    broadcast to both, or does the advocacy engine handle the routing? Current
    assumption: one `agent_fqid` per room config entry; multi-agent rooms are a
    C3 extension.

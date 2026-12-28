@@ -174,7 +174,7 @@ graph LR
 1. **Build our own core, don't reimplement Nextcloud Talk.** Research swarm verdict: Talk
    clients are tightly server-coupled; a drop-in backend is XL/permanent-tax; LiveKit
    already gives the same "signed-JWT identity into the media plane" as spreed. Talk stays
-   a *deferred additive chat bridge* (test host `skhub.nativeassetmanagement.com`).
+   a *deferred additive chat bridge* (test host `skhub.example.com`).
 2. **Deterministic per-pair room** (hash of sorted FQIDs) → zero-negotiation room agreement;
    also the free landing zone for C's fallback.
 3. **Identity = capauth FQID** in every token/credential; **verify-before-add** /

@@ -51,7 +51,7 @@ Per the redundancy mantra: **two independent rails must reach the phone use-case
 |---|------|---------|---------------------------|--------|
 | **R1** | **Share-sheet** (primary mobile) | `skchat-app` Flutter — add `share_handler`/`receive_sharing_intent` + Android `ACTION_SEND`/`<share-targets>`, iOS Share Extension + App Group | App POSTs artifact+envelope to the **skos Inbox endpoint** over tailnet (capauth-signed) | skchat-app (unified client, 23/23 done) |
 | **R2** | **Telegram** (already-live phone rail) | Forward/DM/photo/voice to `@seaBird_Lumi_bot` | New capture handler in `skchat-telegram-opus` → calls Inbox endpoint | telegram_* tools, worship async-worker pattern |
-| **R3** | **Email-to-inbox** (universal, device/person-agnostic) | Plus-addressed Gmail (e.g. `chefboyrdave2.1+inbox@gmail.com`) or a `1 Inbox` label | IMAP-poll via `gog` cron → subject=title, body+attachments=payload → Inbox endpoint; track processed UIDs | gog CLI, 4-C labels, SKAlert cron |
+| **R3** | **Email-to-inbox** (universal, device/person-agnostic) | Plus-addressed Gmail (e.g. `owner+inbox@example.com`) or a `1 Inbox` label | IMAP-poll via `gog` cron → subject=title, body+attachments=payload → Inbox endpoint; track processed UIDs | gog CLI, 4-C labels, SKAlert cron |
 | **R4** | **Watched/synced folder** (Paperless consume dir) | A Syncthing-synced `drop/` folder; phone scanner apps (native iOS/Android) save-share into it | inotify watcher (or `--incremental` cron) → Inbox endpoint | Syncthing, skingest incremental |
 | **R5** | **Voice** | skchat `record_voice_message` / `transcribe_audio_file` / piper-TTS | Voice memo lands as artifact; transcribe at **process** time | skchat voice, skwhisper/F5-TTS on .100 |
 
@@ -377,7 +377,7 @@ inbox artifact
 3. **`copies_required` defaults:** memory/journal = **2** (.158→.41 HA); docs/reference = **1** (skmem-pg HA covers the index; binary single-copy in object tier) or **2**? Large media in Garage = `replication_factor` 2 or 3?
 4. **Capacity floors:** what free-space floor triggers the capacity guard per host (esp. the .41 laptop on USB disk)?
 5. **Autonomy threshold:** start at **conf ≥ 0.80** for T1 reversible filing? And confirm **always-confirm** for all T3 (calendar/email/delete/shared-folder) regardless of confidence.
-6. **Email capture address:** plus-addressed on an existing Gmail (`+inbox`) vs a dedicated `1 Inbox` label polled on `chefboyrdave2.1@gmail.com`? (Avoid self-hosting inbound SMTP.)
+6. **Email capture address:** plus-addressed on an existing Gmail (`+inbox`) vs a dedicated `1 Inbox` label polled on `owner@example.com`? (Avoid self-hosting inbound SMTP.)
 7. **Inbox scope:** per-agent (`$SKAGENT/inbox/`) only, or a shared fleet inbox too? Recommendation: per-agent canonical, Lumina is the default drainer.
 8. **Tiering aggressiveness:** how cold + how large before demoting .158 → Garage EC? (Drives the background sweep cadence.)
 

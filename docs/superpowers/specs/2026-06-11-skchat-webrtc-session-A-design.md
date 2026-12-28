@@ -46,8 +46,8 @@ A small transport-agnostic module producing the ordered ICE config + preferred t
 | 4 | **skmesh / netbird** | larger sovereign mesh | overlay-provided (DESIGN-FOR, not built in A) |
 
 > **coturn host TBD-confirm:** the skstack v1 spreed config points TURN at
-> `skhub.<CLUSTERNAME>.<DOMAIN>:3478` (e.g. `skhub.nativeassetmanagement.com:3478`); Chef
-> recalled `signal.nativeassetmanagement.com`. Resolve at provisioning via env
+> `skhub.<CLUSTERNAME>.<DOMAIN>:3478` (e.g. `skhub.example.com:3478`); Chef
+> recalled `signal.example.com`. Resolve at provisioning via env
 > `SKCHAT_TURN_URLS` — do not hardcode.
 > **coturn breakout (infra, separate):** coturn is currently bundled in the skhub stack
 > (down ~1mo). Recommend breaking it out as a standalone service so TURN availability is

@@ -38,7 +38,7 @@ rooms. **Build A+B now; drop the spreed-reimplementation idea.**
 
 ## Deferred: S1 Talk chat-bridge (STUB — do not build yet)
 When we're ready (post-core), a chat-only FQID↔Talk-room bridge is a fast win:
-- **Test host:** `skhub.nativeassetmanagement.com` — `skhub.skstack01.douno.it` is
+- **Test host:** `skhub.example.com` — `skhub.skstack01.douno.it` is
   down for a month+ (do not target it). Eventual real target = Chef's files instance
   `dkloud.douno.it`.
 - An existing text-only spreed integration lives on this box (`talk.sh`/`talk-full.sh`)
